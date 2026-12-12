@@ -85,14 +85,14 @@ const CONS=["Thick","Thin","Watery","Sticky","Creamy","Stretchy","Clumpy","Dry"]
 const MOODS=[["happy","","Happy"],["calm","","Calm"],["sad","","Sad"],["anxious","","Anxious"],["irritable","","Irritable"],["sensitive","","Sensitive"],["overwhelmed","","Overwhelmed"],["motivated","","Motivated"],["swings","","Mood swings"]];
 const SYMP=[["cramps","Cramps"],["bloating","Bloating"],["headache","Headache"],["back","Lower back"],["breast","Tender breasts"],["fatigue","Fatigue"],["nausea","Nausea"],["dizzy","Dizziness"],["acne","Acne"],["joint","Joint pain"]];
 const ENERGY=[["exhausted","Exhausted"],["low","Low"],["moderate","Moderate"],["high","High"]];
-const CITIES={"New York":{lat:40.71,lng:-74.0,tz:"America/New_York"},"Chicago":{lat:41.88,lng:-87.63,tz:"America/Chicago"},"Los Angeles":{lat:34.05,lng:-118.24,tz:"America/Los_Angeles"},"Dearborn":{lat:42.32,lng:-83.18,tz:"America/Detroit"},"Toronto":{lat:43.65,lng:-79.38,tz:"America/Toronto"},"London":{lat:51.51,lng:-0.13,tz:"Europe/London"},"Makkah":{lat:21.42,lng:39.83,tz:"Asia/Riyadh"},"Dubai":{lat:25.2,lng:55.27,tz:"Asia/Dubai"},"Karachi":{lat:24.86,lng:67.0,tz:"Asia/Karachi"}};
+const CITIES={"Detroit":{lat:42.33,lng:-83.05,tz:"America/Detroit"},"New York":{lat:40.71,lng:-74.0,tz:"America/New_York"},"Chicago":{lat:41.88,lng:-87.63,tz:"America/Chicago"},"Los Angeles":{lat:34.05,lng:-118.24,tz:"America/Los_Angeles"},"Dearborn":{lat:42.32,lng:-83.18,tz:"America/Detroit"},"Toronto":{lat:43.65,lng:-79.38,tz:"America/Toronto"},"London":{lat:51.51,lng:-0.13,tz:"Europe/London"},"Makkah":{lat:21.42,lng:39.83,tz:"Asia/Riyadh"},"Dubai":{lat:25.2,lng:55.27,tz:"Asia/Dubai"},"Karachi":{lat:24.86,lng:67.0,tz:"Asia/Karachi"}};
 const RAMADAN_START="2027-02-08"; /* estimated, depends on moon sighting */
 const SALAH=[["fajr","Fajr"],["dhuhr","Dhuhr"],["asr","Asr"],["maghrib","Maghrib"],["isha","Isha"]];
 
 /* ---------- prayer times (Hanafi Asr, 15° Fajr/Isha) ---------- */
 function tzOff(tz,d){const p={};new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric"}).formatToParts(d).forEach(x=>p[x.type]=x.value);return(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)-Math.floor(d.getTime()/1000)*1000)/36e5}
 function salahTimes(dateIso,city){
- const R=Math.PI/180,[y,m,d]=dateIso.split("-").map(Number),c=CITIES[city]||CITIES["New York"];
+ const R=Math.PI/180,[y,m,d]=dateIso.split("-").map(Number),c=CITIES[city]||CITIES["Detroit"];
  const tzh=tzOff(c.tz,new Date(Date.UTC(y,m-1,d,12))),jd=Date.UTC(y,m-1,d,12)/864e5+2440587.5,D=jd-2451545;
  const g=((357.529+.98560028*D)%360+360)%360,q=((280.459+.98564736*D)%360+360)%360,L=q+1.915*Math.sin(g*R)+.02*Math.sin(2*g*R),e=23.439-3.6e-7*D;
  let RA=Math.atan2(Math.cos(e*R)*Math.sin(L*R),Math.cos(L*R))/R/15;RA=(RA%24+24)%24;
@@ -102,7 +102,7 @@ function salahTimes(dateIso,city){
  return{fajr:noon-T(15),dhuhr:noon+.03,asr:noon+T(asrA),maghrib:noon+T(.833),isha:noon+T(15)};
 }
 function fmtH(h){h=(h%24+24)%24;let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H++;M=0}H%=24;const ap=H>=12?"PM":"AM";return((H%12)||12)+":"+pad(M)+" "+ap}
-function nowH(city){const c=CITIES[city]||CITIES["New York"],p={};new Intl.DateTimeFormat("en-US",{timeZone:c.tz,hourCycle:"h23",hour:"numeric",minute:"numeric"}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return+p.hour+ +p.minute/60}
+function nowH(city){const c=CITIES[city]||CITIES["Detroit"],p={};new Intl.DateTimeFormat("en-US",{timeZone:c.tz,hourCycle:"h23",hour:"numeric",minute:"numeric"}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return+p.hour+ +p.minute/60}
 
 /* ---------- state ---------- */
 function demo(){
@@ -112,9 +112,9 @@ function demo(){
  return{periods:P,logs,fasts:{missed:6,made:2,label:"Ramadan 1447"}};
 }
 let S=(()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.v===1)return x}catch(e){}
- const d=demo();return{v:1,name:"",onboarded:false,city:"New York",sample:true,periods:d.periods,logs:d.logs,fasts:d.fasts,done:{},fav:["sub100","bihamdihi"],plan:[],planMode:"salah",custom:[],routine:false,saved:[],read:[],duaWall:[],amen:{},sisters:{}}})();
-S.tas=S.tas||{n:0};
-function applyTheme(){const t=S.theme||"light",d=t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}
+ const d=demo();return{v:1,name:"",onboarded:false,city:"Detroit",sample:true,periods:d.periods,logs:d.logs,fasts:d.fasts,done:{},fav:["sub100","bihamdihi"],plan:[],planMode:"salah",custom:[],routine:false,saved:[],read:[],duaWall:[],amen:{},sisters:{}}})();
+S.tas=S.tas||{n:0};if(S.cityV!==2){S.city="Detroit";S.cityV=2}
+function applyTheme(){const t=S.theme||"dark",d=t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}
 applyTheme();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let tab="home",planDate=TODAY,calMonth=TODAY.slice(0,7),filt="all",learnQ="";
@@ -139,9 +139,9 @@ function openSheet(h){$("#sheet").innerHTML=`<div class="grab"></div>`+h;$("#ov"
 function closeSheet(){$("#ov").classList.remove("open");$("#sheet").classList.remove("open");setTimeout(()=>{if(!$("#sheet").classList.contains("open"))$("#sheet").classList.remove("flt")},350);tas.on=false}
 function buzz(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
 function fire(el){el.classList.remove("bounce");void el.offsetWidth;el.classList.add("bounce")}
-function renderNav(){const n=$("#nav");if(!n.dataset.b){n.innerHTML=`<div class="ind"></div>`+TABS.map(([k,l])=>`<button data-act="tab" data-t="${k}" aria-label="${l}">${NAVI[k]}</button>`).join("");n.dataset.b=1;n.style.setProperty("--i",0);void n.offsetWidth}
+function renderNav(){const n=$("#nav");if(!n.dataset.b){n.innerHTML=`<div class="ind"></div>`+TABS.map(([k,l])=>`<button data-act="tab" data-t="${k}" aria-label="${l}">${NAVI[k]}<span class="nl">${l}</span></button>`).join("");n.dataset.b=1;n.style.setProperty("--i",0);void n.offsetWidth}
  requestAnimationFrame(()=>n.style.setProperty("--i",Math.max(0,TABS.findIndex(x=>x[0]===(tab==="tasbih"?"adhkar":tab)))));$$("#nav button").forEach((b,i)=>b.classList.toggle("on",TABS[i][0]===(tab==="tasbih"?"adhkar":tab)))}
-function go(t){const f=PAGEFILE[t==="tasbih"?"tasbih":t];if(f&&window.PAGE&&f!==PAGEFILE[window.PAGE]){location.href=f;return}tab=t;ringOff=0;closeSheet();$("#sis")?.remove();$("#les")?.remove();$("#adk")?.remove();render();$("#app").scrollTop=0;$("#app").classList.remove("pg");void $("#app").offsetWidth;$("#app").classList.add("pg")}
+function go(t){const f=PAGEFILE[t==="tasbih"?"tasbih":t];if(f&&window.PAGE&&f!==PAGEFILE[window.PAGE]){location.href=f;return}tab=t;ringOff=0;closeSheet();$("#les")?.remove();$("#adk")?.remove();render();$("#app").scrollTop=0;$("#app").classList.remove("pg");void $("#app").offsetWidth;$("#app").classList.add("pg")}
 function render(){
  if(!S.onboarded){$("#nav").style.display="none";$("#app").innerHTML=welcome();return}
  $("#nav").style.display="flex";renderNav();
@@ -149,15 +149,16 @@ function render(){
 }
 let obStep=0,obName="";
 function welcome(){
- if(obStep===0)return`<div class="ob" style="align-items:center;text-align:center;justify-content:center;gap:16px;min-height:92%"><div class="hand rise" style="font-size:26px">ThikrCycle</div><div class="rise" style="--d:.1s">${mascot(150)}</div><h1 class="rise" style="--d:.2s">Your cycle changes.<br>Your connection with Allah <em>doesn't.</em></h1><p class="mute rise" style="--d:.3s">A gentle place for dhikr, planning and learning in every phase.</p><input id="nm" class="rise" style="--d:.4s;text-align:center" placeholder="What should we call you?" value="${esc(obName)}"><button class="btn full rise" style="--d:.5s" data-act="obnext">Continue</button></div>`;
- const C=[["Period","Dhikr & du'a stay open","peach","drop"],["Purity","Ghusl, then resume","blue","shower"],["Make-up","Fasts come later","butter","moon"],["Always","Allah is near","sage","heart"]];
+ if(obStep===0)return`<div class="ob" style="align-items:center;text-align:center;justify-content:center;gap:16px;min-height:92%"><div class="hand rise" style="font-size:26px">ThikrCycle</div><div class="rise" style="--d:.1s">${mascot(150)}</div><h1 class="rise" style="--d:.2s">Your cycle changes.<br>Your connection with Allah <em>doesn't.</em></h1><p class="mute rise" style="--d:.3s">A gentle place for thikr, planning and learning in every phase.</p><input id="nm" class="rise" style="--d:.4s;text-align:center" placeholder="What should we call you?" value="${esc(obName)}"><button class="btn full rise" style="--d:.5s" data-act="obnext">Continue</button></div>`;
+ const C=[["Period","Thikr & du'a stay open","peach","drop"],["Purity","Ghusl, then resume","blue","shower"],["Make-up","Fasts come later","butter","moon"],["Always","Allah is near","sage","heart"]];
  return`<div class="ob"><button class="circ" data-act="obback" aria-label="Back" style="margin-top:2px">‹</button><div style="flex:1;display:flex;flex-direction:column;justify-content:center"><h1 class="rise">Your worship moves through <em>different seasons</em></h1><p class="mute rise" style="text-align:center;margin-top:8px;--d:.12s">Flow with them, not against them.</p>
  <div class="ob-grid">${C.map((c,i)=>`<div class="ob-c c-${c[2]}" style="--d:${i}">${ico(c[3],"#fff",c[2]==="butter"?"#E8CDB8":"#E6DCA8")}<div><h3>${c[0]}</h3><p>${c[1]}</p></div></div>`).join("")}
  <div class="ob-a" style="--d:0;left:50%;top:85px">→</div><div class="ob-a" style="--d:1;left:calc(75% + 3px);top:177px">↓</div><div class="ob-a" style="--d:2;left:50%;top:269px">←</div><div class="ob-a" style="--d:3;left:calc(25% - 3px);top:177px">↑</div></div></div>
  <div class="dots"><i></i><i class="on"></i></div><button class="btn full rise" style="--d:.9s" data-act="start">Let's begin</button></div>`}
 
+const HIJABI=`<svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true"><rect width="40" height="40" fill="#EAD9DC"/><path d="M3 40C3 31 10 27.5 20 27.5S37 31 37 40Z" fill="#A67C80"/><path d="M12 29.5C15 33 25 33 28 29.5L30 40H10Z" fill="#94696E"/><ellipse cx="20" cy="17.5" rx="12" ry="13" fill="#A67C80"/><ellipse cx="20" cy="18.5" rx="7.6" ry="9" fill="#C9A190"/><ellipse cx="20" cy="18.5" rx="6.7" ry="8.2" fill="#EBCDB8"/><path d="M16.2 17.6q1.3-1 2.6 0M21.2 17.6q1.3-1 2.6 0" stroke="#6B4A4A" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M18.2 22.4q1.8 1.5 3.6 0" stroke="#B2706F" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="15.6" cy="20.6" r="1.3" fill="#E5A9A5" opacity=".55"/><circle cx="24.4" cy="20.6" r="1.3" fill="#E5A9A5" opacity=".55"/><path d="M13.6 12.2q6.4-5.2 12.8 0" stroke="#B88F93" stroke-width="1" fill="none" stroke-linecap="round" opacity=".7"/></svg>`;
 function topBar(sub,extra,back){
- return`<div class="row sp topbar"><div class="row" style="gap:10px">${back?`<button class="circ" data-act="tab" data-t="${back}" aria-label="Back" style="width:38px;height:38px">‹</button>`:""}<button class="avt" data-act="settings" aria-label="Menu" style="border:0;cursor:pointer">${esc((S.name||"S")[0].toUpperCase())}</button><div><h3>Hey, ${esc(S.name||"sister")}</h3><p class="tiny">${sub}</p></div></div><div class="row" style="gap:8px">${extra||""}<button class="circ" data-act="bell" aria-label="Notifications">${mi("bell")}</button></div></div>`}
+ return`<div class="row sp topbar"><div class="row" style="gap:10px">${back?`<button class="circ" data-act="tab" data-t="${back}" aria-label="Back" style="width:38px;height:38px">‹</button>`:""}<button class="avt" data-act="settings" aria-label="Menu" style="border:0;cursor:pointer;padding:0;overflow:hidden">${HIJABI}</button><div><h3>Hey, ${esc(S.name||"sister")}</h3><p class="tiny">${sub}</p></div></div><div class="row" style="gap:8px">${extra||""}<button class="circ" data-act="bell" aria-label="Notifications">${mi("bell")}</button></div></div>`}
 /* ---------- HOME ---------- */
 function dayStrip(days,sel){const c=cyc();return `<div class="strip">${days.map(s=>{const it=S.plan.filter(p=>p.date===s),f=it.length?Math.round(it.filter(p=>p.done).length/it.length*100):0;return `<div class="day ${s===sel?"today":""}" data-act="planday" data-d="${s}">${DOW[parse(s).getDay()]}<div class="dc" style="--f:${f}%">${parse(s).getDate()}</div><i style="${c.days.has(s)?"background:var(--peach);border:1.3px solid var(--ink)":c.pred.has(s)?"border:1.3px dashed var(--navy)":""}"></i></div>`}).join("")}</div>`}
 function tileA(a){const dn=(S.done[TODAY]||[]).includes(a.id);return `<div class="tl c-${a.col}" data-act="adhkar" data-id="${a.id}">${ico(a.ic)}<div class="tt">${esc(a.t)}</div>${dn?'<span class="chk">✓</span>':""}</div>`}
@@ -180,17 +181,12 @@ function vHome(){
  <div style="margin:14px 0">${dayStrip(wk,TODAY)}</div>
  <div class="pc c-butter row" style="gap:12px"><div style="width:62px;flex:none">${ico("lantern","#fff","#E8CDB8")}</div><div><p class="tiny" style="color:#4a4a42">RAMADAN IS COMING · ESTIMATE</p><h2>${rd>0?rd+" days to go":"Ramadan mubarak"}</h2><p class="tiny" style="color:#4a4a42">Expected around ${fmtD(RAMADAN_START)}, depending on moon sighting.</p></div></div>
  <div class="sec"><h2>Next salah</h2><button class="chip" data-act="city">${mi("pin")} ${esc(city)}</button></div>
- <div class="pc c-blue row sp"><div><h2>${nxt[1]}</h2><p class="mute" style="color:#2d4150">in ${Math.floor(Math.round(dur*60)/60)}h ${Math.round(dur*60)%60}m</p></div><div class="hand" style="color:#2b2f33;font-size:34px">${nx?fmtH(t[nx[0]]):fmtH(t.fajr)}</div></div>
- <div class="sec"><h2>Dhikr for today</h2><button class="chip" data-act="tab" data-t="adhkar">See all</button></div>
+ <div class="pc c-blue row sp" style="padding:9px 14px;margin-top:0"><div><h3 style="font-size:15px">${nxt[1]}</h3><p class="tiny" style="color:#2d4150">in ${Math.floor(Math.round(dur*60)/60)}h ${Math.round(dur*60)%60}m</p></div><div class="hand" style="color:#2b2f33;font-size:20px">${nx?fmtH(t[nx[0]]):fmtH(t.fajr)}</div></div>
+ <div class="sec"><h2>Tasbih</h2><button class="chip" data-act="tab" data-t="tasbih">Open</button></div>
+ <div class="card row" style="gap:14px;align-items:center"><div style="position:relative;width:132px;flex:none" data-act="htap">${beadSvg("hb",S.tas.n)}<div class="bctr" style="inset:20%"><div class="bn" id="hn" style="font-size:34px">${S.tas.n}</div></div></div><div style="flex:1"><h3>Tap to count</h3><p class="tiny">Your count is saved and shared with the Tasbih page.</p><div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-act="htap">+1</button><button class="chip" data-act="hreset">Reset</button></div></div></div>
+ <div class="sec"><h2>Thikr for today</h2><button class="chip" data-act="tab" data-t="adhkar">See all</button></div>
  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${suggest().map(tileA).join("")}</div>
- <div class="sec"><h2>Cycle</h2><button class="chip" data-act="tab" data-t="cycle">Open</button></div>
- <div class="card row sp"><div class="row"><div style="width:48px">${ico("drop",c.open?"#E8CDB8":"#BFCBB3")}</div><div><h3>${status}</h3><p class="tiny">${c.open&&c.avgP?`Your recent periods lasted about ${Math.round(c.avgP)} days (estimate)`:c.next?`Next period estimated around ${fmtD(c.next)}`:"Log your first period"}</p></div></div><button class="btn sm" data-act="log" data-d="${TODAY}">Log</button></div>
- ${c.open&&S.sample===false?"":""}
- ${c.open?`<div class="card" style="margin-top:10px;background:var(--sage);color:#2b2f33"><div class="row"><div style="width:44px;flex:none">${ico("plant","#fff","#E8CDB8")}</div><div><h3>Stay connected at salah time</h3><p class="tiny" style="color:#3b3b34">Dhikr, du'a and istighfar stay open to you. ${S.routine?"Your period routine is on.":"Want gentle reminders at each salah?"}</p></div></div>${S.routine?"":`<button class="btn sm" style="margin-top:10px" data-act="routineOffer">Turn on period routine</button>`}</div>`:""}
- <div class="sec"><h2>Today's plan</h2><button class="chip" data-act="tab" data-t="planner">Planner</button></div>
- ${todayPlan.length?`<div class="card row sp"><p>${dn} of ${todayPlan.length} done</p><div class="bar" style="width:55%"><i style="width:${Math.round(dn/todayPlan.length*100)}%"></i></div></div>`:`<div class="card" style="text-align:center"><div style="width:72px;margin:0 auto">${ico("tea")}</div><p class="mute">Nothing planned yet. Drag a dhikr into your day.</p><button class="btn sm" style="margin-top:8px" data-act="tab" data-t="planner">Plan my day</button></div>`}
- <div class="sec"><h2>Sisterhood</h2></div>
- <button class="pc c-peach row" data-act="sisters" style="width:100%;text-align:left;font:inherit;cursor:pointer;gap:12px"><div style="width:52px;flex:none">${ico("hands","#fff","#E6DCA8")}</div><div style="flex:1"><h3>Sisterhood</h3><p class="tiny" style="color:#4a4a42">Community, My Sisters and Du'a Wall. Preview.</p></div>›</button>
+ <button class="card row sp" data-act="tab" data-t="planner" style="width:100%;margin-top:14px;padding:12px 14px;text-align:left;font:inherit;cursor:pointer;border:0;color:var(--ink)"><div class="row" style="gap:10px"><span style="width:30px;height:30px;border-radius:999px;display:grid;place-items:center;background:rgba(157,183,201,.35)">${mi("bell")}</span><div><h3 style="font-size:14px">${todayPlan.length?`Today: ${dn} of ${todayPlan.length} done`:"Nothing planned today"}</h3><p class="tiny">Open your calendar</p></div></div><span aria-hidden="true" style="font-size:20px;opacity:.6">›</span></button>
  <p class="tiny" style="margin-top:18px;text-align:center">Prototype. Islamic content is draft and awaiting Hanafi scholar review.</p>`;
 }
 
@@ -218,7 +214,7 @@ function ringCenter(i){
 }
 function ringExtra(i){
  if(i.none||i.before)return"";
- const t=[];if(i.onP)t.push(`<span class="badge">Dhikr &amp; du'a stay open</span>`);if(i.ram)t.push(`<span class="badge">Ramadan (est.)</span>`);
+ const t=[];if(i.onP)t.push(`<span class="badge">Thikr &amp; du'a stay open</span>`);if(i.ram)t.push(`<span class="badge">Ramadan (est.)</span>`);
  if(i.ph==="ovu")t.push(`<span class="badge">Estimated</span>`);
  return t.join(" ");
 }
@@ -261,7 +257,7 @@ function vCycle(){
  <div class="sec"><h2>Calendar</h2><div class="row"><button class="circ" style="width:34px;height:34px" data-act="mon" data-n="-1">‹</button><span style="font-weight:800;min-width:110px;text-align:center">${MON[mm-1]} ${yy}</span><button class="circ" style="width:34px;height:34px" data-act="mon" data-n="1">›</button></div></div>
  <div class="card"><div class="cal">${cells}</div><div class="row" style="flex-wrap:wrap;gap:12px;margin-top:10px"><span class="tiny"><span class="dot" style="background:var(--peach);border:1.3px solid var(--ink)"></span>Logged</span><span class="tiny"><span class="dot" style="border:1.3px dashed var(--navy)"></span>Estimated</span><span class="tiny"><span class="dot" style="background:var(--navy)"></span>Spotting/other</span><span class="tiny"><span class="dot" style="background:var(--blue);border:1.3px solid var(--ink)"></span>Ghusl</span></div><p class="tiny" style="margin-top:6px">Tap any date to view or add an entry.</p></div>
  <div class="sec"><h2>Ramadan outlook</h2><span class="badge">estimate</span></div>
- <div class="pc c-butter"><div class="row" style="gap:12px"><div style="width:56px;flex:none">${ico("lantern","#fff","#E8CDB8")}</div><div><h3>${c.last?(ramDays?`Your period may overlap about ${ramDays} days of Ramadan`:"Your next cycles may not overlap Ramadan"):"Log a period to see an outlook"}</h3><p class="tiny" style="color:#4a4a42">Based on your recorded pattern. Cycles vary, so treat it as a planning aid only.</p></div></div><button class="btn sm" style="margin-top:10px" data-act="tab" data-t="planner">Plan stay-connected dhikr</button></div>
+ <div class="pc c-butter"><div class="row" style="gap:12px"><div style="width:56px;flex:none">${ico("lantern","#fff","#E8CDB8")}</div><div><h3>${c.last?(ramDays?`Your period may overlap about ${ramDays} days of Ramadan`:"Your next cycles may not overlap Ramadan"):"Log a period to see an outlook"}</h3><p class="tiny" style="color:#4a4a42">Based on your recorded pattern. Cycles vary, so treat it as a planning aid only.</p></div></div><button class="btn sm" style="margin-top:10px" data-act="tab" data-t="planner">Plan stay-connected thikr</button></div>
  <div class="sec"><h2>Missed fasts</h2><span class="tiny">${esc(f.label)}</span></div>
  <div class="card"><div class="row sp" style="text-align:center"><div><h1>${f.missed}</h1><p class="tiny">missed</p></div><div><h1>${f.made}</h1><p class="tiny">made up</p></div><div><h1>${rem}</h1><p class="tiny">remaining</p></div></div><div class="bar" style="margin:12px 0"><i style="width:${f.missed?Math.round(f.made/f.missed*100):0}%"></i></div>
  <div class="row" style="flex-wrap:wrap"><button class="chip" data-act="fast" data-n="made">＋ Made up one</button><button class="chip" data-act="fast" data-n="missed">＋ Add missed</button><button class="chip" data-act="fast" data-n="undo">Undo</button><button class="chip" data-act="fastplan">${mi("cal")} Schedule</button></div></div>
@@ -373,9 +369,9 @@ function vTasbih(){
  const hdr=`${topBar("Ready to reflect?","","adhkar")}
  <h1 style="margin-top:16px">Tasbih Challenge</h1>`;
  if(B){
-  const row=(nm,c,you)=>`<div class="row" style="gap:12px;padding:10px 0;border-top:1px solid rgba(60,60,67,.08)"><div class="avt" style="${you?"":"background:#DDD5EA"}">${esc(nm[0])}</div><div style="flex:1"><b>${esc(nm)}${you?" (You)":""}</b><p class="tiny">${c} dhikr · Completed!</p></div>${mi("check")}</div>`;
-  return hdr+`<div class="card c-butter" style="margin-top:16px;text-align:center"><h2>${B.natural?"Timer completed!":"Session ended"}</h2><p class="mute" style="margin-top:4px">Each person's dhikr is tallied on their own. No one is ranked.</p></div>
-  <div class="card" style="margin-top:12px"><h3 style="margin-bottom:4px">Session scoreboard</h3><p class="tiny" style="margin-bottom:6px">${B.min} min session</p>${row(S.name||"You",B.me,1)}${B.name?row(B.name,B.friend,0):""}${B.name?`<div class="row sp" style="padding-top:10px;border-top:1px solid rgba(60,60,67,.08)"><b>Together</b><b>${B.me+B.friend} dhikr recited!</b></div>`:""}${B.name?`<p class="tiny" style="margin-top:8px">Preview: ${esc(B.name)}'s count is simulated.</p>`:""}</div>
+  const row=(nm,c,you)=>`<div class="row" style="gap:12px;padding:10px 0;border-top:1px solid rgba(60,60,67,.08)"><div class="avt" style="${you?"":"background:#DDD5EA"}">${esc(nm[0])}</div><div style="flex:1"><b>${esc(nm)}${you?" (You)":""}</b><p class="tiny">${c} thikr · Completed!</p></div>${mi("check")}</div>`;
+  return hdr+`<div class="card c-butter" style="margin-top:16px;text-align:center"><h2>${B.natural?"Timer completed!":"Session ended"}</h2><p class="mute" style="margin-top:4px">Each person's thikr is tallied on their own. No one is ranked.</p></div>
+  <div class="card" style="margin-top:12px"><h3 style="margin-bottom:4px">Session scoreboard</h3><p class="tiny" style="margin-bottom:6px">${B.min} min session</p>${row(S.name||"You",B.me,1)}${B.name?row(B.name,B.friend,0):""}${B.name?`<div class="row sp" style="padding-top:10px;border-top:1px solid rgba(60,60,67,.08)"><b>Together</b><b>${B.me+B.friend} thikr recited!</b></div>`:""}${B.name?`<p class="tiny" style="margin-top:8px">Preview: ${esc(B.name)}'s count is simulated.</p>`:""}</div>
   <div class="row" style="gap:10px;margin-top:16px"><button class="btn full" data-act="tnew">Start new challenge</button><button class="btn alt full" data-act="tdone">Done</button></div>`}
  const total=tim.min*60;
  return hdr+(run?`<div class="card c-lav" style="margin-top:14px"><div class="row sp"><div><p class="tiny">${fr?"SYNCED TIMER":"FOCUS TIMER"}${fr?" · "+esc(fr):""}</p><h2 id="tmt">${fmtT((Date.now()-tim.t0)/1000)} / ${tim.min}:00 min</h2></div><button class="btn sm alt" data-act="tend">End</button></div><div class="bar" style="margin-top:10px"><i id="tbarp" style="width:${Math.min(100,(Date.now()-tim.t0)/total/10)}%"></i></div></div>`:"")
@@ -404,7 +400,7 @@ function slotsFor(date){
  if(S.planMode==="salah"){const t=salahTimes(date,S.city);return SALAH.map(([k,l])=>({key:k,label:l,time:fmtH(t[k]),h:t[k]}))}
  return Array.from({length:18},(_,i)=>{const h=5+i;return{key:"h"+pad(h),label:fmtH(h),time:"",h}})
 }
-function itemLabel(p){if(p.ref==="fast")return{t:"Make-up fast",col:"butter",ic:"moon"};if(p.ref==="connect")return{t:"Stay connected: dhikr & du'a",col:"sage",ic:"hands"};const a=findA(p.ref);return a?{t:a.t,col:a.col,ic:a.ic}:{t:"Item",col:"blue",ic:"star"}}
+function itemLabel(p){if(p.ref==="fast")return{t:"Make-up fast",col:"butter",ic:"moon"};if(p.ref==="connect")return{t:"Stay connected: thikr & du'a",col:"sage",ic:"hands"};const a=findA(p.ref);return a?{t:a.t,col:a.col,ic:a.ic}:{t:"Item",col:"blue",ic:"star"}}
 function slotKeyFor(p){
  const t=salahTimes(planDate,S.city);
  if(S.planMode==="salah"){if(SALAH.some(([k])=>k===p.slot))return p.slot;const h=parseInt(p.slot.slice(1),10);let k="fajr";SALAH.forEach(([kk])=>{if(t[kk]<=h+.99)k=kk});return k}
@@ -428,7 +424,7 @@ function vPlanner(){
  <div class="seg" style="margin-top:12px"><button class="${S.planMode==="salah"?"on":""}" data-act="pmode" data-v="salah">Salah</button><button class="${S.planMode==="hours"?"on":""}" data-act="pmode" data-v="hours">24 Hour</button></div>
  ${c.open?`<div class="card c-peach row sp" style="margin-top:12px;gap:10px"><div class="row" style="gap:10px">${ico("moon")}<div><h3>Cycle mode</h3><p class="tiny">Reflection &amp; du'a active</p></div></div><button class="chip" data-act="lesson" data-k="open">Guide ${mi("arrow")}</button></div>`:""}
  ${blocks.length?`<div class="sched">${blocks.map(({s,its})=>`<div style="grid-column:span ${its.length>1?2:1}"><div class="row sp" style="margin:16px 0 8px"><h3>${s.label}</h3>${s.time?`<span class="tiny">${s.time}</span>`:""}</div>${its.length?`<div class="sgrid" style="grid-template-columns:repeat(${its.length>1?2:1},1fr)">${its.map(schedCard).join("")}</div>`:`<button class="emp" data-act="addslot" data-s="${s.key}" aria-label="Add to ${s.label}">+</button>`}</div>`).join("")}</div>`
- :`<div class="card" style="text-align:center;margin-top:12px"><div style="width:72px;margin:0 auto">${ico("tea")}</div><p class="mute">Nothing planned yet. Add a dhikr or du'a below.</p></div>`}
+ :`<div class="card" style="text-align:center;margin-top:12px"><div style="width:72px;margin:0 auto">${ico("tea")}</div><p class="mute">Nothing planned yet. Add a thikr or du'a below.</p></div>`}
  <button class="addm" data-act="mod" style="margin-top:18px"><span>Add Athkar or du'a</span></button>
  ${tip?`<div class="card c-lav" style="margin-top:14px"><div class="row" style="gap:8px">${ico("bulb")}<p><b>Tip:</b> Sayyid al-Istighfar is best in the morning!</p></div><div class="row" style="gap:8px;margin-top:10px"><button class="chip" data-act="tipadd">Add to Fajr</button><button class="chip" data-act="tipoff">Dismiss</button></div></div>`:""}
  ${S.routine?`<button class="btn alt full" style="margin-top:14px" data-act="routineOff">Restore my regular routine</button>`:""}`;
@@ -470,17 +466,17 @@ function endDrag(e,cancel){if(!drag)return;const d=drag;drag=null;if(!d.on)retur
 document.addEventListener("pointerup",e=>endDrag(e));document.addEventListener("pointercancel",e=>endDrag(e,true));
 
 /* period routine (offer, never automatic) */
-function routineOffer(){openSheet(`<div style="text-align:center">${mascot(90)}<h2>Stay connected while you're on your period?</h2><p class="mute" style="margin:8px 0 14px">Dhikr, du'a and istighfar stay open to you. We can add a gentle moment at each salah time for the next 7 days. You can switch back any time.</p></div><button class="btn full" data-act="routineOn">Yes, add gentle moments</button><button class="btn alt full" style="margin-top:8px" data-act="closeSheet">Not now</button>`)}
+function routineOffer(){openSheet(`<div style="text-align:center">${mascot(90)}<h2>Stay connected while you're on your period?</h2><p class="mute" style="margin:8px 0 14px">Thikr, du'a and istighfar stay open to you. We can add a gentle moment at each salah time for the next 7 days. You can switch back any time.</p></div><button class="btn full" data-act="routineOn">Yes, add gentle moments</button><button class="btn alt full" style="margin-top:8px" data-act="closeSheet">Not now</button>`)}
 function routineOn(){S.routine=true;for(let i=0;i<7;i++){const d=addD(TODAY,i);SALAH.forEach(([k])=>{if(!S.plan.some(p=>p.date===d&&p.slot===k&&p.ref==="connect"))S.plan.push({id:uid(),date:d,slot:k,ref:"connect",done:false,auto:true})})}save();closeSheet();toast("Period routine is on");render()}
 function routineOff(){S.routine=false;S.plan=S.plan.filter(p=>!p.auto);save();closeSheet();toast("Welcome back. Regular routine restored");render()}
 
 /* ---------- LEARN ---------- */
 const GLOSS=[["Ḥayḍ","Menstruation."],["Ṭuhr","A state of purity between periods."],["ʿĀdah","Your established pattern of bleeding and purity."],["Istiḥāḍah","Bleeding outside of menstruation and postpartum bleeding."],["Nifās","Postpartum bleeding."],["Ghusl","The ritual bath."],["Wuḍū","Ritual ablution."],["Kursuf","Cotton or tissue used to check for dryness."],["Qaḍāʾ","Making up a missed obligation."],["Maʿdhūr","A person excused under specific conditions. Ask a scholar."]];
 const MYTH=[
-{q:"My period means I'm cut off from Allah.",a:"Not at all. Dhikr, du'a, istighfar and salawat stay open to you, and Allah is always near.",r:"Hanafi guidance, pending review",c:"sage"},
+{q:"My period means I'm cut off from Allah.",a:"Not at all. Thikr, du'a, istighfar and salawat stay open to you, and Allah is always near.",r:"Hanafi guidance, pending review",c:"sage"},
 {q:"I must make up the prayers I missed.",a:"No. The missed prayers of menstruation are not made up, but missed fasts are.",r:"Sahih Muslim (Aisha RA), reference to verify",c:"butter"},
 {q:"I can't make du'a on my period.",a:"You can. Du'a is open at any time and in any state.",r:"Hanafi guidance, pending review",c:"blue"},
-{q:"I can't benefit from Laylat al-Qadr.",a:"You can still seek it through dhikr, du'a and istighfar, and spend the night in remembrance.",r:"Pending scholar review",c:"peach"},
+{q:"I can't benefit from Laylat al-Qadr.",a:"You can still seek it through thikr, du'a and istighfar, and spend the night in remembrance.",r:"Pending scholar review",c:"peach"},
 {q:"Every woman's cycle looks the same.",a:"Habits differ from woman to woman. That's why tracking your own pattern matters.",r:"Pending scholar review",c:"sage"}];
 const LESSONS={
 numbers:{t:"Menstruation (Ḥayḍ)",ic:"drop",col:"peach",min:2,intro:"Key numbers and principles"},
@@ -489,16 +485,16 @@ open:{t:"Permissible Acts of Worship",ic:"hands",col:"lav",min:2,intro:"What sta
 adah:{t:"Your Menstrual Habit (ʿĀdah)",ic:"flower",col:"peach",min:2,intro:"Understanding your regular pattern"},
 ramadan:{t:"Ramadan & Fasting",ic:"moon",col:"blue",min:2,intro:"Make-up fasts and the last ten nights"},
 guidance:{t:"When to Seek Scholarly Guidance",ic:"chat",col:"butter",min:1,intro:"Common situations and next steps"}};
-const BANNERS=[["open","Permissible Acts of Worship","Dhikr, du'a and more stay open to you","sage"],["purity","Purification & Ghusl","Signs of purity and the steps of ghusl","peach"],["ramadan","Preparing for Ramadan","Make-up fasts, du'a and the last ten nights","butter"]];
+const BANNERS=[["open","Permissible Acts of Worship","Thikr, du'a and more stay open to you","sage"],["purity","Purification & Ghusl","Signs of purity and the steps of ghusl","peach"],["ramadan","Preparing for Ramadan","Make-up fasts, du'a and the last ten nights","butter"]];
 function bigIc(n){return `<svg class="bigic" viewBox="0 0 24 24" aria-hidden="true" style="--a:${ACC[n]||"#B07A85"}">${IC[n]||IC.star}</svg>`}
 function secC(i,t,h,c){return `<div class="card c-${c||"peach"}" style="margin-top:12px"><div class="row" style="gap:10px;margin-bottom:10px">${ico(i)}<h3 style="font-size:17px">${t}</h3></div>${h}</div>`}
 function tk(t){return `<div class="card c-butter" style="margin-top:12px"><div class="row" style="gap:10px;align-items:flex-start">${ico("bulb")}<div><h3 style="font-size:17px">Key takeaway</h3><p style="margin-top:4px;color:#3b3b34">${t}</p></div></div></div>`}
 const DRAFT=`<p class="tiny" style="margin-top:14px">Draft Hanafi content, awaiting review by a qualified scholar. Individual circumstances need personal guidance.</p>`;
 function lessonBody(k){
- if(k==="open"){const ok=[["Dhikr","tasbih"],["Du'a","hands"],["Istighfar","heart"],["Salawat","star"],["Listening to Qur'an","book"],["Learning","pen"],["Charity","plant"],["Salah-time moments","lantern"]];
+ if(k==="open"){const ok=[["Thikr","tasbih"],["Du'a","hands"],["Istighfar","heart"],["Salawat","star"],["Listening to Qur'an","book"],["Learning","pen"],["Charity","plant"],["Salah-time moments","lantern"]];
   return secC("heart","What stays open",`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${ok.map(([l,i])=>`<div class="tile" style="padding:10px 2px;font-size:11px">${ico(i)}${l}</div>`).join("")}</div>`,"sage")
   +secC("moon","Paused for now",`<div class="row" style="gap:8px;align-items:stretch"><div class="tile" style="flex:1">Salah</div><div class="tile" style="flex:1">Fasting<br><span class="tiny">made up later</span></div><div class="tile" style="flex:1">Qur'an recitation &amp; touching the mushaf<br><span class="tiny">ask your scholar</span></div></div>`,"blue")
-  +`<div class="row" style="margin-top:12px;gap:8px"><button class="btn sm" data-act="tab" data-t="adhkar">Try a dhikr</button><button class="btn sm alt" data-act="routineOffer">Add to my planner</button></div>`+tk("Your connection with Allah isn't paused. Only some acts of worship are.")+DRAFT}
+  +`<div class="row" style="margin-top:12px;gap:8px"><button class="btn sm" data-act="tab" data-t="adhkar">Try a thikr</button><button class="btn sm alt" data-act="routineOffer">Add to my planner</button></div>`+tk("Your connection with Allah isn't paused. Only some acts of worship are.")+DRAFT}
  if(k==="purity"){
   const tag=(f)=>`<span class="badge" style="background:${f?"#E9D9DB":"#E4EBDD"};color:#4a3f40;font-size:10px;flex:none">${f?"Fard":"Sunnah"}</span>`;
   const fard=[["Rinse the mouth","Swish water through the whole mouth. Gargle if you're not fasting.","drop"],["Rinse the nose","Sniff water gently into the nostrils and clean them.","cloud"],["Wash the whole body","Water over every part and every hair root. No dry spot.","shower"]];
@@ -512,8 +508,8 @@ function lessonBody(k){
   +`<p class="tiny" style="margin-top:14px">Sources: <a href="https://seekersguidance.org/answers/hanafi-fiqh/what-is-the-proper-method-of-performing-the-ritual-bath-ghusl/" target="_blank" rel="noopener">SeekersGuidance</a> · <a href="https://jamiahafs.com/ghusl-step-by-step-hanafi-fard-sunnah-mistakes/" target="_blank" rel="noopener">Jamia Hafs</a></p>`+DRAFT}
  if(k==="ramadan"){const f=S.fasts,rem=Math.max(0,f.missed-f.made);
   return secC("moon","Your make-up fasts",`<h2>${rem} left</h2><p class="tiny">${f.made} of ${f.missed} made up</p><div class="bar" style="margin:10px 0"><i style="width:${f.missed?Math.round(f.made/f.missed*100):0}%"></i></div><div class="row" style="gap:8px"><button class="btn sm" data-act="tab" data-t="cycle">Fast tracker</button><button class="btn sm alt" data-act="fastplan">Schedule one</button></div>`,"butter")
-  +secC("star","The last ten nights",`<p>Dhikr, du'a and istighfar stay open. Many women keep a short du'a for Laylat al-Qadr.</p><button class="btn sm" style="margin-top:10px" data-act="adhkar" data-id="qadr">Open Laylat al-Qadr du'a</button>`,"sage")
-  +tk("Missed fasts are made up later. Dhikr and du'a stay open.")+DRAFT}
+  +secC("star","The last ten nights",`<p>Thikr, du'a and istighfar stay open. Many women keep a short du'a for Laylat al-Qadr.</p><button class="btn sm" style="margin-top:10px" data-act="adhkar" data-id="qadr">Open Laylat al-Qadr du'a</button>`,"sage")
+  +tk("Missed fasts are made up later. Thikr and du'a stay open.")+DRAFT}
  if(k==="numbers"){return secC("cal","Key numbers",[["3 days","72 hours","Shortest ḥayḍ"],["10 days","240 hours","Longest ḥayḍ"],["15 days","360 hours","Shortest purity between two periods"]].map(([a,b,c])=>`<div class="row sp" style="padding:8px 0;border-top:1px solid rgba(60,60,67,.1)"><div><h2>${a}</h2><p class="tiny">${b}</p></div><b style="max-width:150px;text-align:right">${c}</b></div>`).join(""),"peach")
   +`<p style="margin-top:12px">How these apply to your own pattern also depends on your ʿādah and on bleeding that stops and starts. That's a question for a qualified Hanafi scholar.</p>`+tk("These numbers are a starting point. Your own pattern may need a scholar.")+DRAFT}
  if(k==="adah"){return secC("flower","What is ʿādah?",`<p>Your established pattern of bleeding and purity. It can differ from woman to woman.</p>`,"peach")
@@ -533,49 +529,11 @@ function vLearn(){
  <div class="sec2"><h3>Words to know</h3></div><div class="chips">${GLOSS.map((g,i)=>`<button class="chip" data-act="gloss" data-i="${i}">${g[0]}</button>`).join("")}</div><div id="gdef" class="card" style="margin-top:10px;display:none"></div>
  <div class="sec2"><h3>More topics</h3></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${[["Irregular bleeding","cloud"],["Postpartum","heart"],["Your cycle, medically","plant"]].map(([l,i])=>`<div class="tile lock">${ico(i)}${l}<br><span class="tiny">soon</span></div>`).join("")}</div>
  <div class="sec2"><h3>Saved &amp; progress</h3></div><div class="card"><p>${S.read.length} of ${nT} lessons read · ${S.saved.length} saved</p><div class="bar" style="margin-top:8px"><i style="width:${S.read.length/nT*100}%"></i></div></div>
- <button class="card c-peach row" data-act="sisters" style="width:100%;text-align:left;font:inherit;cursor:pointer;gap:12px;margin-top:14px">${ico("chat")}<div style="flex:1"><h3>Join the sisterhood</h3><p class="tiny">Community, My Sisters and Du'a Wall (preview)</p></div>›</button>
  <p class="tiny" style="margin-top:18px">This educational content follows the Hanafi school of Islamic jurisprudence. Individual circumstances may require personalized guidance from a qualified Hanafi scholar.</p>`;
 }
 function openLesson(k){const l=LESSONS[k];if(!S.read.includes(k)){S.read.push(k);save()}
  let d=$("#les");if(!d){d=document.createElement("div");d.id="les";d.className="full-ov";d.style.zIndex=35;$("#device").appendChild(d)}
  d.innerHTML=`<div class="row sp"><button class="circ" data-act="closeLes" aria-label="Back">‹</button><div class="row"><button class="circ" data-act="savel" data-k="${k}" aria-label="Save">${S.saved.includes(k)?"★":"☆"}</button><button class="circ" data-act="sharel" data-k="${k}" aria-label="Copy">${mi("send")}</button></div></div><h1 style="margin:16px 0 12px">${l.t}</h1><div class="bnr c-${l.col}" style="min-height:112px;flex:none"><div><p class="mute" style="color:#4a4f52">${l.intro}</p><span class="badge" style="margin-top:8px;display:inline-block">Hanafi fiqh · ${l.min} min</span></div>${bigIc(l.ic)}</div>${lessonBody(k)}<div style="height:30px"></div>`;d.scrollTop=0}
-/* ---------- SISTERS (preview overlay) ---------- */
-const CIRCLES=[["menst","Menstruation & Fiqh","drop","sage"],["spirit","Spiritual Wellness","heart","sage"],["ram","Ramadan","moon","butter"],["health","Women's Health","flower","peach"],["scholar","Ask a Scholar","book","blue"],["all","All posts","users","lav"]];
-const CSEED=[{c:"menst",n:"gentle_dune_5",t:"What helped you stay connected to dhikr in the first days of your period?",k:18},{c:"spirit",n:"quiet_lantern_12",t:"Feeling far from Allah lately. Du'a for my heart please.",k:41},{c:"ram",n:"morning_olive_88",t:"First Ramadan on my period this year and I'm nervous. Any dhikr you love?",k:29},{c:"health",n:"soft_willow_31",t:"Day two is always the tiredest for me. Warm tea and rest help. What helps you?",k:12},{c:"scholar",n:"bright_star_7",t:"Where can I find a Hanafi scholar to ask about my own situation?",k:9}];
-const SIS=[["Amina","#B07A85","#F5EEEF"],["Sarah","#8FA285","#F0F3EE"],["Maryam","#C4A066","#F6F1E6"]];
-const SDOTS={0:[2,4,7,11,12,15,19,23,27],1:[3,7,11,14,17,21,23,28],2:[5,11,13,19,25,29]};
-let sisTab="comm",circ="all";
-function postCard(p,i){const key=p.n+p.t,on=S.amen[key];return`<div class="card" style="background:var(--t${i%4});margin-bottom:10px"><p class="tiny">${esc(p.n)}</p><p style="margin:4px 0 10px">${esc(p.t)}</p><button class="chip ${on?"on":""}" data-act="amen" data-k="${esc(key)}">${mi("heart")} Support · ${(p.k||0)+(on?1:0)}</button></div>`}
-function vSis(){
- const seg=[["comm","Community"],["sis","My Sisters"],["wall","Du'a Wall"]].map(([k,l])=>`<button class="${sisTab===k?"on":""}" data-act="sistab" data-v="${k}">${l}</button>`).join("");
- let body="";
- if(sisTab==="comm"){
-  const posts=[...(S.posts||[]),...CSEED].filter(p=>circ==="all"||p.c===circ);
-  body=`<div class="card c-peach"><div class="row" style="align-items:flex-start;gap:12px">${ico("flower")}<div><h3>You are not alone, sister.</h3><p class="mute" style="margin-top:4px;color:#4a4f52">Every woman has a different journey. Let's support one another through ours.</p></div></div><p class="tiny" style="margin-top:10px;display:flex;gap:6px;align-items:center">${mi("shield")} Pseudonymous profiles · Respectful discussions</p></div>
-  <div class="sec2"><h3>Explore circles</h3><span class="tiny">Choose a topic</span></div>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${CIRCLES.map(([k,l,i,c])=>`<div class="tl c-${c} ${circ===k?"sel":""}" data-act="circle" data-k="${k}" style="min-height:104px">${ico(i)}<div class="tt">${l}</div></div>`).join("")}</div>
-  <div class="sec2"><h3>${esc((CIRCLES.find(c=>c[0]===circ)||[])[1]||"Posts")}</h3><span class="tiny">sample posts</span></div>
-  ${posts.map(postCard).join("")||`<p class="mute">Nothing here yet. Be the first to share.</p>`}
-  <button class="btn" data-act="newpost" style="position:sticky;bottom:12px;float:right;margin-top:6px">${mi("pen")} Write a post</button>`;
- }else if(sisTab==="sis"){
-  const d=parse(TODAY),y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate();
-  let cal="SMTWTFS".split("").map(x=>`<div class="h">${x}</div>`).join("")+"<span></span>".repeat(first);
-  for(let k=1;k<=dim;k++){const dots=SIS.map((s,i)=>SDOTS[i].includes(k)?`<i style="background:${s[1]}"></i>`:"").join("");cal+=`<div class="cd ${k===d.getDate()?"td":""}"><b>${k}</b><span>${dots}</span></div>`}
-  const act=[["sunrise","Morning adhkar","Fajr · You & Amina"],["sun","5 minutes of istighfar","Asr · You & Sarah"],["moon","Du'a and reflection","Isha · All sisters"]];
-  body=`<div class="card c-peach"><h3>Your private sisterhood</h3><p class="mute" style="margin:4px 0 12px;color:#4a4f52">Make time for remembrance with the sisters closest to you.</p><div class="row sp" style="align-items:flex-start;text-align:center">${SIS.map(s=>`<div style="flex:1"><div class="av" style="background:${s[2]};color:${s[1]}">${mi("flower").replace('width="15" height="15"','width="26" height="26"')}</div><p style="font-size:13px;margin-top:6px">${s[0]}</p></div>`).join("")}<div style="flex:1" data-act="invite" class="inv"><div class="av" style="border:1px solid #B07A85;color:#B07A85;background:none">${mi("userplus").replace('width="15" height="15"','width="24" height="24"')}</div><p style="font-size:13px;margin-top:6px">Invite</p></div></div></div>
-  <div class="sec2"><h3>Our shared calendar</h3><span class="tiny">${MON[m]} ${y} · sample</span></div><div class="cal2">${cal}</div>
-  <div class="row" style="justify-content:center;gap:14px;margin:10px 0">${SIS.map(s=>`<span class="tiny"><span class="dot" style="background:${s[1]}"></span> ${s[0]}</span>`).join("")}</div>
-  <div class="sec2"><h3>Today's shared activities</h3></div>
-  ${act.map(([i,t,sub])=>`<div class="row sp" data-act="sample" style="padding:10px 0;cursor:pointer"><div class="row" style="gap:12px"><div class="rt">${ico(i)}</div><div><h3 style="font-size:16px">${t}</h3><p class="tiny">${sub}</p></div></div><span class="mute">›</span></div>`).join("")}
-  <details class="acc" style="margin-top:8px"><summary>Sharing controls</summary><p class="mute" style="margin:0 0 8px">Private by default. Choose what each sister can see and pause any time.</p>${SIS.map(([n])=>{const sh=S.sisters[n]||{};return`<div class="card" style="margin-bottom:8px"><div class="row sp"><h3>${n}</h3><button class="chip" data-act="sendua" data-n="${n}">${mi("send")} Send du'a</button></div><label class="row sp" style="margin-top:8px"><span class="tiny">Share my planner</span><input type="checkbox" style="width:20px" data-act="share" data-n="${n}" data-k="plan" ${sh.plan?"checked":""}></label><label class="row sp"><span class="tiny">Share my period dates</span><input type="checkbox" style="width:20px" data-act="share" data-n="${n}" data-k="cyc" ${sh.cyc?"checked":""}></label></div>`}).join("")}</details>
-  <button class="btn full" style="margin-top:12px" data-act="invite">Invite a sister</button><p class="tiny" style="margin-top:8px;text-align:center">No rankings, no public counts, no comparisons.</p>`;
- }else{
-  const posts=[...S.duaWall,...CSEED.slice(0,2).map(x=>({n:x.n,t:x.t,k:x.k}))];
-  body=`<button class="btn full" data-act="newwall">Share a du'a request anonymously</button><div style="margin-top:12px">${posts.map((p,i)=>postCard({...p,k:p.k??p.c},i)).join("")}</div>`;
- }
- return`<div class="row sp"><h1>Sisterhood</h1><button class="circ" data-act="closeSis" aria-label="Close">✕</button></div><span class="badge" style="margin:6px 0 12px;display:inline-block">Preview · sample content, no real accounts</span><div class="seg">${seg}</div><div style="margin-top:14px">${body}</div>`;
-}
-function openSis(){let d=$("#sis");if(!d){d=document.createElement("div");d.id="sis";d.className="full-ov";$("#device").appendChild(d)}d.innerHTML=vSis()}
 
 /* ---------- actions ---------- */
 function toggleChip(t){const g=t.closest("[data-g]"),k=t.dataset.k,v=t.dataset.v,multi=g.dataset.m==="1";
@@ -602,6 +560,7 @@ const A={ringstep(d){setRing(ringOff+ +d.n)},ringtoday(){setRing(0)},
  adknext(){adk.step=2;adkRender()},adkback(){adk.step=1;adkRender()},adkclose(){$("#adk")?.remove();tas.on=false;render()},
  adkskip(){$("#adk")?.remove();go("tasbih")},
  adkdone(d){markDone(d.id);$("#adk")?.remove();toast("Done, may Allah accept it");render()},
+ htap(){S.tas.n++;save();const e=$("#hn");if(e){e.textContent=S.tas.n;fire(e)}spinBeads("hb",S.tas.n);buzz();if(S.tas.n%33===0)setTimeout(buzz,120)},hreset(){S.tas.n=0;save();const e=$("#hn");if(e)e.textContent=0;spinBeads("hb",0)},
  ttap(){S.tas.n++;save();const e=$("#tn");if(e){e.textContent=S.tas.n;fire(e)}spinBeads("tb",S.tas.n);buzz();if(S.tas.n%33===0)setTimeout(buzz,120)},
  treset(){S.tas.n=0;save();const e=$("#tn");if(e)e.textContent=0;spinBeads("tb",0)},
  tmr(){timerSheet()},tstart(d){let m=+d.m;if(!m)m=Math.round(+($("#tmin")?.value||0));if(!(m>=1&&m<=120))return toast("Pick 1 to 120 minutes");startTimer(m)},
@@ -631,7 +590,7 @@ const A={ringstep(d){setRing(ringOff+ +d.n)},ringtoday(){setRing(0)},
  fastplan(){closeSheet();chooseDay("fast")},
  copysum(){const c=cyc();const t=`ThikrCycle summary (my records)\nAverage cycle: ${c.avgC?Math.round(c.avgC)+" days":"not enough data"}\nAverage period: ${c.avgP?Math.round(c.avgP)+" days":"not enough data"}\n`+c.P.map(p=>`Period ${p.s} to ${p.e||"ongoing"}`).join("\n")+"\nEstimates are not religious rulings.";try{navigator.clipboard.writeText(t).then(()=>toast("Summary copied"),()=>toast("Couldn't copy"))}catch(e){toast("Couldn't copy")}},
  learnlink(){go("learn")},
- theme(d){S.theme=d.v;save();applyTheme();A.settings()},settings(){openSheet(`<h2>Appearance</h2><div class="seg" style="margin:10px 0 18px">${[["light","Light"],["dark","Dark"],["auto","Auto"]].map(([v,l])=>`<button class="${(S.theme||"light")===v?"on":""}" data-act="theme" data-v="${v}">${l}</button>`).join("")}</div><h2>Your data</h2><p class="mute" style="margin:6px 0 12px">Everything is stored only on this device in this prototype.</p><button class="btn alt full" data-act="clearsample">Clear sample data</button><button class="btn alt full" style="margin-top:8px" data-act="wipe">Delete everything and start over</button>`)},
+ theme(d){S.theme=d.v;save();applyTheme();A.settings()},settings(){openSheet(`<h2>Appearance</h2><div class="seg" style="margin:10px 0 18px">${[["light","Light"],["dark","Dark"],["auto","Auto"]].map(([v,l])=>`<button class="${(S.theme||"dark")===v?"on":""}" data-act="theme" data-v="${v}">${l}</button>`).join("")}</div><h2>Your data</h2><p class="mute" style="margin:6px 0 12px">Everything is stored only on this device in this prototype.</p><button class="btn alt full" data-act="clearsample">Clear sample data</button><button class="btn alt full" style="margin-top:8px" data-act="wipe">Delete everything and start over</button>`)},
  clearsample(){S.periods=[];S.logs={};S.fasts={missed:0,made:0,label:"Ramadan 1447"};S.sample=false;save();closeSheet();render()},
  wipe(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()},
  planday(d){planDate=d.d;go("planner")},
@@ -646,8 +605,8 @@ const A={ringstep(d){setRing(ringOff+ +d.n)},ringtoday(){setRing(0)},
  savel(d,t){const i=S.saved.indexOf(d.k);i>-1?S.saved.splice(i,1):S.saved.push(d.k);save();t.textContent=S.saved.includes(d.k)?"★":"☆"},
  flip(d,t){t.classList.toggle("f")},
  gloss(d){const g=GLOSS[+d.i],b=$("#gdef");b.style.display="block";b.innerHTML=`<h3>${g[0]}</h3><p>${g[1]}</p>`},
- sisters(){sisTab="comm";openSis()},closeLes(){$("#les")?.remove();render()},sharel(d){const l=LESSONS[d.k];try{navigator.clipboard.writeText("ThikrCycle · "+l.t+": "+l.intro).then(()=>toast("Copied"),()=>toast("Couldn't copy"))}catch(e){toast("Couldn't copy")}},closeSis(){$("#sis")?.remove()},sistab(d){sisTab=d.v;openSis()},
- amen(d){S.amen[d.k]=!S.amen[d.k];save();const o=$("#sis"),y=o?o.scrollTop:0;openSis();$("#sis").scrollTop=y},circle(d){circ=d.k;openSis()},sample(){toast("Sample activity")},
+ closeLes(){$("#les")?.remove();render()},sharel(d){const l=LESSONS[d.k];try{navigator.clipboard.writeText("ThikrCycle · "+l.t+": "+l.intro).then(()=>toast("Copied"),()=>toast("Couldn't copy"))}catch(e){toast("Couldn't copy")}},closeSis(){$("#sis")?.remove()},sistab(d){sisTab=d.v;openSis()},
+ sample(){toast("Sample activity")},
  newpost(){openSheet(`<h2>Write a post</h2><p class="mute" style="margin:4px 0 10px">Posting as a random name.</p><textarea id="wt" rows="4" placeholder="Share or ask something kind…"></textarea><button class="btn full" style="margin-top:12px" data-act="postcomm">Post</button>`);$("#sheet").style.zIndex=90;$("#ov").style.zIndex=89},
  postcomm(){const t=$("#wt").value.trim();if(!t)return;const w=["quiet","gentle","morning","soft","bright"],x=["lantern","olive","dune","willow","star"];(S.posts=S.posts||[]).unshift({c:circ==="all"?"spirit":circ,n:w[Math.random()*5|0]+"_"+x[Math.random()*5|0]+"_"+(Math.random()*90+10|0),t,k:0});save();closeSheet();openSis();toast("Posted")},
  newwall(){openSheet(`<h2>Share a du'a request</h2><p class="mute" style="margin:4px 0 10px">You'll appear with a random name.</p><textarea id="wt" rows="4" placeholder="Please make du'a for…"></textarea><button class="btn full" style="margin-top:12px" data-act="postwall">Post</button>`);$("#sheet").style.zIndex=90;$("#ov").style.zIndex=89},
@@ -669,7 +628,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.tagName==="INPUT"&&
 document.addEventListener("scroll",e=>{const c=e.target;if(c&&c.id==="bcar"){const i=Math.round(c.scrollLeft/c.clientWidth);$$("#bdots i").forEach((x,j)=>x.classList.toggle("on",j===i))}},true);
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="mtime")modSlot=e.target.value});
 document.addEventListener("input",e=>{if(e.target.id==="lq"){learnQ=e.target.value;const p=e.target.selectionStart;render();const i=$("#lq");i.focus();i.setSelectionRange(p,p)}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();$("#sis")?.remove();$("#les")?.remove();$("#adk")?.remove()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSheet();$("#les")?.remove();$("#adk")?.remove()}});
 if(window.PAGE)tab=window.PAGE;
 function fit(){const mob=matchMedia("(pointer:coarse)").matches&&innerWidth<=500;document.documentElement.classList.toggle("mob",mob);$("#device").style.transform=mob?"":`scale(${Math.min((innerWidth-24)/422,(innerHeight-24)/894,1.25)})`}
 addEventListener("resize",fit);fit();

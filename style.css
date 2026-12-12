@@ -49,7 +49,7 @@ p{margin:0}b{font-weight:400}.mute{color:var(--mute);font-size:13px}.tiny{font-s
 .chk{position:absolute;left:50%;top:50%;margin:-18px 0 0 -18px;width:36px;height:36px;border-radius:11px;background:#2b2f33;color:#fff;display:grid;place-items:center;transform:rotate(-12deg);animation:bn .55s cubic-bezier(.3,1.6,.5,1);box-shadow:0 6px 14px rgba(0,0,0,.25)}
 .tl .fv{position:absolute;right:7px;top:3px;background:none;border:0;font-size:18px;cursor:pointer;color:#2b2f33}
 .acc>summary{list-style:none;cursor:pointer;font-size:16px;padding:13px 0;display:flex;justify-content:space-between;border-top:1px solid rgba(43,47,51,.18)}
-.acc>summary::-webkit-details-marker{display:none}.acc>summary::after{content:"＋"}.acc[open]>summary::after{content:"－"}
+.acc>summary::-webkit-details-marker{display:none}.acc>summary::after{content:"ï¼‹"}.acc[open]>summary::after{content:"ï¼"}
 .strip{display:flex;gap:4px;justify-content:space-between}
 .day{flex:1;text-align:center;font-size:11px;cursor:pointer;color:var(--mute)}
 .day .dc{width:40px;height:40px;margin:5px auto 0;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:15px;color:var(--ink);background:linear-gradient(to top,rgba(157,183,201,.95) var(--f,0%),var(--card) var(--f,0%));transition:all .5s;backdrop-filter:blur(10px)}
@@ -198,7 +198,7 @@ select{background:#F6F2F1;border:0;border-radius:15px;padding:10px 12px;font:inh
 .bn{font-size:54px;font-weight:700;line-height:1;color:#4a3a3f}
 .tapb{background:#F5D7DC;color:#6d3f49;border-radius:999px;padding:15px 22px}
 
-.avt{width:44px;height:44px;border-radius:50%;background:#F3D9DE;display:grid;place-items:center;font-weight:700;color:#7a4a54;flex:none}
+.avt{width:44px;height:44px;border-radius:50%;background:#F3D9DE;overflow:hidden;display:grid;place-items:center;font-weight:700;color:#7a4a54;flex:none}
 .cpill{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;background:#E4EBDD;border-radius:999px;padding:8px 8px 8px 14px;font-size:13px;font-weight:600;color:#3d4a37}.cpill button{border:0;background:rgba(255,255,255,.7);border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:11px}
 
 #sheet.flt{left:10px;right:10px;bottom:10px;max-height:84%;border-radius:28px!important;background:rgba(253,251,249,.97)!important}
@@ -253,7 +253,7 @@ html.dark #nav button:nth-child(5){--t:#302C20;--c:#E3C47E}
 html.dark #nav button:nth-child(6){--t:#2B2837;--c:#BDB2E0}
 html.dark #sheet,html.dark #sheet.flt{background:#1E1F23!important;color:var(--ink);box-shadow:0 -10px 40px rgba(0,0,0,.5)!important}
 html.dark .ic svg{filter:brightness(1.3) saturate(.9)}
-html.dark .avt{background:#4A2F37;color:#F3C9D3}
+html.dark .avt{background:#4A2F37;color:#F3C9D3}html.dark .avt svg rect{fill:#3A2B30}
 html.dark .cpill{background:#26332B;color:#BFDCC0}.html.dark .cpill button{background:rgba(255,255,255,.1)}
 html.dark .tapb,html.dark .pinkbtn{background:#5A3A42!important;color:#F7D9DF!important}
 html.dark .blob{background:#26303F}
@@ -278,3 +278,31 @@ html.dark .card .tile,html.dark .tile{background:rgba(255,255,255,.07)}
 html.dark #toast{background:#EDE9E9;color:#17181B}
 html.dark svg [fill="#fff"][stroke="#2b2f33"]{fill:#F1EEEE}
 html.dark #ov{background:rgba(0,0,0,.55)}
+
+/* ---- web-friendly contrast (WCAG AA) ---- */
+:root{--mute:#5B6167}
+.btn:not(.alt),.chip.on{background:#8C6469!important;color:#fff!important}
+.emp{color:#5B6167}
+.tile.lock{opacity:1}.tile.lock svg{opacity:.55}
+html.dark{--mute:#B4B7BD}
+html.dark .btn:not(.alt),html.dark .chip.on,html.dark .tabs3 .chip.on{background:#A85A6C!important;color:#fff!important}
+html.dark [style*="background:var(--butter)"]{background:#302C20!important;color:#F1EEEE!important}
+html.dark [style*="background:var(--sage)"]{background:#222B25!important;color:#F1EEEE!important}
+html.dark [style*="background:var(--butter)"] h3,html.dark [style*="background:var(--sage)"] h3{color:#F1EEEE!important}
+html.dark .tile.lock .tiny{color:#C9CBD0}
+
+/* ---- floating pill nav (Instagram-style) ---- */
+#nav{left:14px!important;right:14px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;width:auto!important;transform:none!important;height:62px;padding:0 8px!important;gap:0!important;align-items:center;border-radius:999px!important;background:#12161A!important;border:0!important;border-top:0!important;box-shadow:0 14px 34px rgba(20,24,28,.3)!important;overflow:visible}
+#nav .ind{display:none!important}
+#nav button,html.dark #nav button{flex:1 1 0;min-width:0;height:50px!important;border-radius:20px!important;background:none!important;box-shadow:none!important;color:#fff!important;opacity:.82;transform:none!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:flex-grow .35s cubic-bezier(.3,1.3,.5,1),height .3s,background .3s,opacity .2s;position:relative}
+#nav button svg{width:24px!important;height:24px!important}
+#nav .nl{display:none;font-size:11px;font-weight:600;line-height:1;letter-spacing:.1px}
+#nav button.on,html.dark #nav button.on{flex-grow:1.55;height:76px!important;opacity:1;background:rgba(255,255,255,.16)!important;-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border:1px solid rgba(255,255,255,.42)!important;border-radius:22px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 22px rgba(20,24,28,.28)!important}
+#nav button.on .nl{display:block}
+html.dark #nav{background:#0C0E10!important;box-shadow:0 14px 34px rgba(0,0,0,.55)!important;border:1px solid rgba(255,255,255,.08)!important}
+
+/* ---- nav: smaller, colored active tile ---- */
+#nav button:nth-child(2){--k:240,169,182}#nav button:nth-child(3){--k:232,176,150}#nav button:nth-child(4){--k:169,199,162}#nav button:nth-child(5){--k:227,196,126}#nav button:nth-child(6){--k:169,192,224}
+#nav button.on,html.dark #nav button.on{flex-grow:1.3!important;height:66px!important;border-radius:18px!important;gap:4px;background:linear-gradient(160deg,rgba(var(--k),.42),rgba(var(--k),.16))!important;border:1px solid rgba(var(--k),.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px rgba(var(--k),.28)!important}
+#nav button.on svg{color:rgb(var(--k));filter:drop-shadow(0 0 6px rgba(var(--k),.55))}
+#nav button.on .nl{color:#fff;font-size:10.5px}
